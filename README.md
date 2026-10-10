@@ -53,5 +53,5 @@ La carpeta `importar/` (Excel y script de carga de reservas) tiene datos persona
 - **Utilidad a repartir:** ingresos cobrados − gastos de la casa. Se reparte según el porcentaje de cada socio.
 - **Saldo de cada socio:** su parte de la utilidad − sus gastos personales, retiros y préstamos.
 - **Saldo de caja:** utilidad − todos los retiros personales, incluidos los «Por confirmar». Es igual a la suma de los saldos de los socios menos los retiros por confirmar.
-- **Comisión de Ana:** 7 % del valor bruto en reservas de Booking y Airbnb, 10 % en las demás.
+- **Comisión de Ana:** sobre el valor bruto, según el check-in de cada reserva. Booking y Airbnb: 7 % hasta septiembre de 2026 y 3 % desde el 1 de octubre de 2026. Demás orígenes: 10 %.
 - **Comparación en Reportes:** un mes se compara con el mes anterior; el año completo o varios meses, con los mismos meses del año anterior.

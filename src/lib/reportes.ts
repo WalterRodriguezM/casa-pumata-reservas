@@ -125,8 +125,12 @@ export async function cargarSocios(): Promise<Socio[]> {
   return data.map((s) => ({ id: s.id, nombre: s.nombre, porcentaje: Number(s.porcentaje) }));
 }
 
-// Comisión de Ana: 7 % en Booking y Airbnb, 10 % en las demás reservas, sobre el valor bruto.
-const tasaAna = (origen: string) => (origen === "Booking" || origen === "Airbnb" ? 0.07 : 0.1);
+// Comisión de Ana sobre el valor bruto, según la fecha de check-in de cada reserva:
+// Booking y Airbnb 7 % hasta septiembre de 2026 y 3 % desde el 1 de octubre de 2026;
+// las demás reservas, 10 % siempre.
+export const INICIO_TASA_ANA_3 = "2026-10-01";
+export const tasaAna = (origen: string, checkin: string) =>
+  origen === "Booking" || origen === "Airbnb" ? (checkin >= INICIO_TASA_ANA_3 ? 0.03 : 0.07) : 0.1;
 
 export function calcularCuadre(d: Datos, p: Periodo, hoy: string, socios: Socio[]) {
   const A = agregar(d, p, hoy);
@@ -147,7 +151,7 @@ export function calcularCuadre(d: Datos, p: Periodo, hoy: string, socios: Socio[
   for (const g of A.todos) cuentas.set(g.cuenta, (cuentas.get(g.cuenta) ?? 0) + g.monto);
   const porCuenta = [...cuentas].map(([nombre, valor]) => ({ nombre, valor })).sort((a, b) => b.valor - a.valor);
 
-  const comisionGenerada = A.reservas.reduce((a, r) => a + r.total * tasaAna(r.origen), 0);
+  const comisionGenerada = A.reservas.reduce((a, r) => a + r.total * tasaAna(r.origen, r.checkin), 0);
   const comisionPagada = A.gastos.filter((g) => g.categoria === "Comisión Ana").reduce((a, g) => a + g.monto, 0);
 
   return {

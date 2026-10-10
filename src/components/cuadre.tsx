@@ -158,8 +158,10 @@ export function VistaCuadre({ c, etq }: { c: Cuadre; etq: string }) {
             <span>{pesos(Math.abs(dif))}</span>
           </div>
           <p className="nota">
-            Comisión = 7 % en Booking y Airbnb, 10 % en las demás reservas, sobre el valor de la reserva. Los pagos
-            incluyen su celular, mercado y predial cuando se registran como «Comisión Ana».
+            Comisión sobre el valor de la reserva, según su fecha de check-in: Booking y Airbnb pagan 3 % desde el 1 de
+            octubre de 2026 (7 % en las reservas anteriores); las demás reservas, 10 %. Un período que cruce ese cambio
+            usa la tasa de cada reserva. Los pagos incluyen su celular, mercado y predial cuando se registran como
+            «Comisión Ana».
           </p>
         </section>
       </div>
