@@ -3,6 +3,7 @@
 import { DIAS_SEMANA, aIso, diferenciaDias } from "@/lib/fechas";
 import { tramosDia, type Ocupacion } from "@/lib/ocupacion";
 import type { Reserva } from "@/lib/reservas";
+import type { Origen } from "@/lib/catalogos";
 
 // Hueco entre la reserva que sale y la que entra el mismo día: 3px a cada lado de la mitad.
 const MEDIO_HUECO = "3px";
@@ -49,16 +50,20 @@ export function GrillaMes({
     }
     if (resaltado && d >= resaltado.a && d <= resaltado.b) cls += " nueva";
 
-    const tono = (r: Reserva) => (ocupacion.tono.get(r.id) ? " t2" : "");
+    // El color de la barra es el del origen de la reserva (variable --c, ver .barra en globals.css).
+    const color = (r: Reserva) => ({ "--c": r.origenColor }) as React.CSSProperties;
     // Las barras se extienden 1px sobre el borde entre celdas para verse continuas;
     // al inicio y al final de la fila se quedan dentro de la celda.
     const bordeIzq = dow === 0 ? "0" : "-1px";
     const bordeDer = dow === 6 ? "0" : "-1px";
     const inicioNoche = entra ? `calc(50% + ${MEDIO_HUECO})` : bordeIzq;
 
+    // Nombre del huésped: al inicio de la reserva y al inicio de cada fila por la que sigue
+    // (también si en esa fila solo queda la mañana de salida). Se oculta si el tramo
+    // mide menos de 44px (ver .lbl en globals.css).
     let etiqueta = null;
     if (nombres && noche && (entra || dow === 0)) {
-      // El nombre arranca donde empieza la barra y llega hasta donde termina en esta fila.
+      // Llega hasta donde termina la barra en esta fila.
       const hastaFin = diferenciaDias(d, noche.checkout);
       const hastaFila = 7 - dow;
       const ancho =
@@ -70,8 +75,14 @@ export function GrillaMes({
             ? `calc(${hastaFila * 100}% - 50% - ${MEDIO_HUECO})`
             : `${hastaFila * 100}%`;
       etiqueta = (
-        <span className={`lbl${tono(noche)}`} style={{ left: inicioNoche, width: ancho }}>
+        <span className="lbl" style={{ left: inicioNoche, width: ancho }}>
           <span>{noche.huesped.nombre}</span>
+        </span>
+      );
+    } else if (nombres && sale && dow === 0) {
+      etiqueta = (
+        <span className="lbl" style={{ left: 0, width: `calc(50% - ${MEDIO_HUECO})` }}>
+          <span>{sale.huesped.nombre}</span>
         </span>
       );
     }
@@ -81,15 +92,15 @@ export function GrillaMes({
         <span className="n">{dia}</span>
         {sale && (
           <i
-            className={`barra fin${tono(sale)}`}
-            style={{ left: bordeIzq, right: `calc(50% + ${MEDIO_HUECO})` }}
+            className="barra fin"
+            style={{ ...color(sale), left: bordeIzq, right: `calc(50% + ${MEDIO_HUECO})` }}
             title={sale.huesped.nombre}
           />
         )}
         {noche && (
           <i
-            className={`barra${entra ? " ini" : ""}${tono(noche)}`}
-            style={{ left: inicioNoche, right: bordeDer }}
+            className={`barra${entra ? " ini" : ""}`}
+            style={{ ...color(noche), left: inicioNoche, right: bordeDer }}
             title={noche.huesped.nombre}
           />
         )}
@@ -112,11 +123,16 @@ export function GrillaMes({
   );
 }
 
-export function LeyendaCalendario() {
+// Leyenda: un color por origen (de la base) más selección y fechas pasadas.
+export function LeyendaCalendario({ origenes }: { origenes: Origen[] }) {
   return (
     <div className="legend">
-      <span><i className="barra-muestra" />Reserva</span>
-      <span><i className="barra-muestra t2" />Reserva pegada a la anterior</span>
+      {origenes.map((o) => (
+        <span key={o.id}>
+          <i className="barra-muestra" style={{ "--c": o.color } as React.CSSProperties} />
+          {o.nombre}
+        </span>
+      ))}
       <span><i style={{ background: "var(--sel)" }} />Selección</span>
       <span>
         <i style={{ background: "repeating-linear-gradient(135deg,transparent 0 4px,var(--line) 4px 5px)" }} />

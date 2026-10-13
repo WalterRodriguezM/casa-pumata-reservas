@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { sumarDias, type RangoFechas } from "@/lib/fechas";
+import { colorOrigen } from "@/lib/catalogos";
 
 export type Reserva = {
   id: string;
@@ -12,6 +13,7 @@ export type Reserva = {
   numeroHuespedes: number;
   estado: string;
   origen: string;
+  origenColor: string; // hex; gris por defecto si el origen no tiene color
   metodoPago: string;
   montoTotal: number;
   montoPagado: number;
@@ -43,7 +45,7 @@ type Fila = {
     correo: string | null;
     tipos_documento: { nombre: string } | null;
   };
-  origenes_reserva: { nombre: string };
+  origenes_reserva: { nombre: string; color: string | null };
   metodos_pago: { nombre: string } | null;
   estados_reserva: { nombre: string };
 };
@@ -52,7 +54,7 @@ const CANCELADA = 3;
 
 const SELECT = `id, huesped_id, origen_reserva_id, metodo_pago_id, estado_reserva_id, fecha_checkin, fecha_checkout, numero_huespedes, monto_total, monto_pagado, notas,
        huespedes(nombre_completo, numero_documento, telefono, correo, tipos_documento(nombre)),
-       origenes_reserva(nombre), metodos_pago(nombre), estados_reserva(nombre)`;
+       origenes_reserva(nombre, color), metodos_pago(nombre), estados_reserva(nombre)`;
 
 function mapear(f: Fila): Reserva {
   return {
@@ -66,6 +68,7 @@ function mapear(f: Fila): Reserva {
     numeroHuespedes: f.numero_huespedes,
     estado: f.estados_reserva.nombre,
     origen: f.origenes_reserva.nombre,
+    origenColor: colorOrigen(f.origenes_reserva.color),
     metodoPago: f.metodos_pago?.nombre ?? "Sin definir",
     montoTotal: Number(f.monto_total),
     montoPagado: Number(f.monto_pagado),

@@ -29,9 +29,9 @@ Next.js (App Router) + Supabase (Postgres + Auth) + Vercel + Resend.
 6. Confirmaciones por correo — POSPUESTA hasta tener dominio propio
 
 ### Estado de la base (migraciones)
-Producción tiene aplicadas 001–006 y la carga de reservas 2026 del Excel.
+Producción tiene aplicadas 001–007 y la carga de reservas 2026 del Excel.
 `000_extensiones.sql` solo se corre al montar un proyecto nuevo (en
-producción ya está). La próxima migración nueva es la 007.
+producción ya está). La próxima migración nueva es la 008.
 
 ### Patrones a reutilizar de La Loma
 Ver documento de patrones reutilizables del proyecto. En resumen:

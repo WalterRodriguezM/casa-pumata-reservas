@@ -153,6 +153,7 @@ export function Calendario({ reservas, hoy, catalogos }: Props) {
           </div>
         </div>
 
+        <LeyendaCalendario origenes={catalogos.origenes} />
         <GrillaMes
           anio={vista.y}
           mes={vista.m}
@@ -192,7 +193,6 @@ export function Calendario({ reservas, hoy, catalogos }: Props) {
         />
 
         <div className="status">{estado()}</div>
-        <LeyendaCalendario />
       </section>
 
       {detalle && (

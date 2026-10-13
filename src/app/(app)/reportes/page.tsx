@@ -248,7 +248,8 @@ function FilaCmp({ n, a, b, bueno, f, pp }: { n: string; a: number; b: number; b
   );
 }
 
-function Barras({ filas, total, color }: { filas: { nombre: string; valor: number; n?: number }[]; total: number; color: string }) {
+// color: el de todas las barras, salvo las filas que traen el suyo (ingresos por origen).
+function Barras({ filas, total, color }: { filas: { nombre: string; valor: number; n?: number; color?: string }[]; total: number; color: string }) {
   if (filas.length === 0) return <div className="vacio">Sin datos en este período.</div>;
   const max = filas[0].valor || 1;
   return (
@@ -256,7 +257,7 @@ function Barras({ filas, total, color }: { filas: { nombre: string; valor: numbe
       {filas.map((f) => (
         <div key={f.nombre} className="hb-i">
           <span className="l" title={f.nombre}>{f.nombre}</span>
-          <div className="b"><i style={{ width: `${(f.valor / max) * 100}%`, background: color }} /></div>
+          <div className="b"><i style={{ width: `${(f.valor / max) * 100}%`, background: f.color ?? color }} /></div>
           <span className="n">
             {pesos(f.valor)}
             <small>{total ? Math.round((f.valor / total) * 100) : 0}%{f.n ? ` · ${f.n} res.` : ""}</small>

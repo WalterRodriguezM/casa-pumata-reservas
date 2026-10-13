@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { colorOrigen } from "@/lib/catalogos";
 import { MESES, diferenciaDias, listaEnteros, rangosDeMeses, sumarDias, type RangoFechas } from "@/lib/fechas";
 
 const CANCELADA = 3;
@@ -9,6 +10,7 @@ export type ReservaR = {
   total: number;
   pagado: number;
   origen: string;
+  origenColor: string; // hex del origen (gris por defecto)
   huesped: string;
 };
 export type GastoR = {
@@ -107,10 +109,10 @@ export function gastosPorCategoria(gs: GastoR[]) {
 }
 
 export function ingresosPorOrigen(rs: ReservaR[]) {
-  const m = new Map<string, { valor: number; n: number }>();
+  const m = new Map<string, { valor: number; n: number; color: string }>();
   for (const r of rs) {
-    const x = m.get(r.origen) ?? { valor: 0, n: 0 };
-    m.set(r.origen, { valor: x.valor + r.pagado, n: x.n + 1 });
+    const x = m.get(r.origen) ?? { valor: 0, n: 0, color: r.origenColor };
+    m.set(r.origen, { ...x, valor: x.valor + r.pagado, n: x.n + 1 });
   }
   return [...m].map(([nombre, x]) => ({ nombre, ...x })).sort((a, b) => b.valor - a.valor);
 }
@@ -195,7 +197,7 @@ export async function cargarDatos(anio: number): Promise<Datos> {
   const [rs, gs] = await Promise.all([
     supabase
       .from("reservas")
-      .select("fecha_checkin, fecha_checkout, monto_total, monto_pagado, origenes_reserva(nombre), huespedes(nombre_completo)")
+      .select("fecha_checkin, fecha_checkout, monto_total, monto_pagado, origenes_reserva(nombre, color), huespedes(nombre_completo)")
       .neq("estado_reserva_id", CANCELADA)
       .lte("fecha_checkin", hasta)
       .gte("fecha_checkout", desde)
@@ -206,7 +208,7 @@ export async function cargarDatos(anio: number): Promise<Datos> {
           fecha_checkout: string;
           monto_total: number | string;
           monto_pagado: number | string;
-          origenes_reserva: { nombre: string };
+          origenes_reserva: { nombre: string; color: string | null };
           huespedes: { nombre_completo: string };
         }[],
         { merge: false }
@@ -240,6 +242,7 @@ export async function cargarDatos(anio: number): Promise<Datos> {
       total: Number(r.monto_total),
       pagado: Number(r.monto_pagado),
       origen: r.origenes_reserva.nombre,
+      origenColor: colorOrigen(r.origenes_reserva.color),
       huesped: r.huespedes.nombre_completo,
     })),
     gastos: gs.data.map((g) => ({

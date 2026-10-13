@@ -8,8 +8,6 @@
   --line: #d5ddda;
   --occ: #bfd6d1;
   --occ-ink: #123b3a;
-  --occ2: #c6d0ea;
-  --occ2-ink: #1f2f57;
   --accent: #c7811f;
   --accent-ink: #ffffff;
   --accent-soft: #f6e5c6;
@@ -34,8 +32,6 @@
     --line: #2a3b3e;
     --occ: #245451;
     --occ-ink: #cfe9e4;
-    --occ2: #2e3f6b;
-    --occ2-ink: #d6defa;
     --accent: #e0a040;
     --accent-ink: #1a1203;
     --accent-soft: #3a2c12;
@@ -213,21 +209,21 @@ h1 small {
 .cell.pasada.ocupada {
   cursor: pointer;
 }
-/* barras de reservas: un tramo por reserva y celda (ver grilla-mes.tsx) */
+/* barras de reservas: un tramo por reserva y celda (ver grilla-mes.tsx). --c es el
+   color del origen; el relleno lo mezcla con el fondo para servir en modo claro y oscuro */
 .cell .barra {
   position: absolute;
   top: 30px;
   bottom: 8px;
   z-index: 1;
-  background: var(--occ);
+  background: color-mix(in srgb, var(--c, #8a989b) 40%, var(--surface));
   cursor: pointer;
 }
-.cell .barra.t2 {
-  background: var(--occ2);
-}
+/* franja sólida solo al inicio real de la reserva (día de check-in) */
 .cell .barra.ini {
   border-top-left-radius: 9px;
   border-bottom-left-radius: 9px;
+  border-left: 4px solid var(--c, #8a989b);
 }
 .cell .barra.fin {
   border-top-right-radius: 9px;
@@ -241,16 +237,14 @@ h1 small {
   z-index: 2;
   display: flex;
   align-items: center;
-  padding: 0 4px 0 8px;
+  padding: 0 4px 0 10px;
   font-size: 13px;
   line-height: 1.2;
   font-weight: 700;
-  color: var(--occ-ink);
+  color: var(--ink);
   overflow: hidden;
   pointer-events: none;
-}
-.cell .lbl.t2 {
-  color: var(--occ2-ink);
+  container-type: inline-size;
 }
 .cell .lbl span {
   display: -webkit-box;
@@ -260,13 +254,18 @@ h1 small {
   overflow: hidden;
   overflow-wrap: anywhere;
 }
-.legend i.barra-muestra {
-  background: var(--occ);
-  border-color: transparent;
-  border-radius: 6px;
+/* va después de la regla anterior para ganarle (misma especificidad) */
+/* tramo muy angosto (celular): sin nombre; se ve tocando la barra, que abre la reserva */
+@container (max-width: 44px) {
+  .cell .lbl > span {
+    display: none;
+  }
 }
-.legend i.barra-muestra.t2 {
-  background: var(--occ2);
+.legend i.barra-muestra {
+  background: color-mix(in srgb, var(--c) 40%, var(--surface));
+  border: 0;
+  border-left: 4px solid var(--c);
+  border-radius: 6px;
 }
 .cell.libre-hover:hover {
   box-shadow: inset 0 0 0 100px var(--accent-soft);
@@ -478,7 +477,7 @@ input {
   .cell .lbl {
     font-size: 10px;
     line-height: 1.15;
-    padding: 0 2px 0 4px;
+    padding: 0 2px 0 7px;
   }
   .overlay {
     padding: 0;

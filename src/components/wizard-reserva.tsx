@@ -8,7 +8,7 @@ import {
   type HuespedNuevo,
   type HuespedResumen,
 } from "@/app/(app)/reservas/actions";
-import type { Catalogos } from "@/lib/catalogos";
+import type { Catalogos, Origen } from "@/lib/catalogos";
 import type { Ocupacion } from "@/lib/ocupacion";
 import { GrillaMes, LeyendaCalendario } from "@/components/grilla-mes";
 import { ErrorConexion } from "@/components/error-conexion";
@@ -150,6 +150,7 @@ export function WizardReserva({ catalogos, hoy, ocupacion, inicial, cerrar, crea
 
         {paso === 1 && (
           <PasoFechas
+            origenes={catalogos.origenes}
             hoy={hoy}
             ocupacion={ocupacion}
             rango={rango}
@@ -403,8 +404,9 @@ function Select({
 
 /* ---------- Paso 1 ---------- */
 function PasoFechas({
-  hoy, ocupacion, rango, pick, setPick, setRango, conflicto, cancelar, siguiente,
+  origenes, hoy, ocupacion, rango, pick, setPick, setRango, conflicto, cancelar, siguiente,
 }: {
+  origenes: Origen[];
   hoy: string;
   ocupacion: Ocupacion;
   rango: { a: string; b: string } | null;
@@ -468,6 +470,7 @@ function PasoFechas({
             <button className="btn" onClick={() => mover(1)} aria-label="Mes siguiente">→</button>
           </div>
         </div>
+        <LeyendaCalendario origenes={origenes} />
         <GrillaMes
           anio={vista.y}
           mes={vista.m}
@@ -495,7 +498,6 @@ function PasoFechas({
             "Elige el día de check-in."
           )}
         </div>
-        <LeyendaCalendario />
       </div>
       <div className="mf entre">
         <button className="btn ghost" onClick={cancelar}>Cancelar</button>

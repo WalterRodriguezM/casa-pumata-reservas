@@ -34,13 +34,14 @@ Las migraciones están en `supabase/migrations/` y se corren **a mano** en el SQ
 | 004_relevo_mismo_dia_y_metodo_opcional | Un huésped puede salir y otro entrar el mismo día; método de pago opcional. |
 | 005_categoria_comision_ana | La categoría «Cuidado» pasa a «Comisión Ana». |
 | 006_gastos_tipo_socio_cuenta | Socios (Nelson 40 %, María Josse 60 %), gastos casa/personal, socio y cuenta. |
+| 007_color_origenes | Color (hex) de cada origen de reserva; null usa el gris por defecto de la app. |
 
 La carpeta `importar/` (Excel y script de carga de reservas) tiene datos personales y no va al repo.
 
 ## Pantallas
 
 - **Home:** próximas reservas, ocupación del mes e ingresos contra gastos de la casa.
-- **Calendario:** ocupación del mes; arrastrar sobre días libres abre el wizard de reserva.
+- **Calendario:** cada reserva es una barra con el color de su origen (leyenda arriba); arrastrar sobre días libres abre el wizard de reserva.
 - **Reservas:** listado con filtros por huésped, año y mes de check-in, origen y estado.
 - **Gastos:** tabla editable con filtros por año, mes, tipo, socio, categoría y cuenta.
 - **Reportes:** resumen del período con comparación, gráfico por mes, exportación a CSV y cuadre por socio.
