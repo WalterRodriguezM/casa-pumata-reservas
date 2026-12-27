@@ -15,7 +15,9 @@ type Props = {
   guardada: (mensaje: string) => void;
 };
 
-// Reutiliza los campos del Paso 2 del wizard. Las fechas no se editan aquí.
+// Reutiliza los campos del Paso 2 del wizard. Las fechas se corrigen con «Corregir fechas»;
+// cancelar y reactivar tienen sus propios botones en el detalle, así que aquí el estado solo
+// cambia entre Pendiente y Confirmada. En una cancelada los montos quedan fijos.
 export function EditarReserva({ reserva: r, catalogos, volver, guardada }: Props) {
   const [huesped, setHuesped] = useState<Huesped | null>({
     id: r.huespedId,
@@ -35,6 +37,8 @@ export function EditarReserva({ reserva: r, catalogos, volver, guardada }: Props
   const [guardando, setGuardando] = useState(false);
   const [errorFatal, setErrorFatal] = useState(false);
 
+  const cancelada = r.estadoId === 3;
+  const estados = cancelada ? catalogos.estadosTodos.filter((e) => e.id === 3) : catalogos.estados;
   const nTotal = Number(total) || 0;
   const nPagado = Number(pagado) || 0;
   const valido = !!huesped && nTotal > 0 && nPagado <= nTotal;
@@ -63,7 +67,7 @@ export function EditarReserva({ reserva: r, catalogos, volver, guardada }: Props
     }
     setGuardando(false);
     if (res.ok) {
-      guardada(estadoId === 3 ? "Reserva cancelada: las fechas quedaron libres" : "Cambios guardados");
+      guardada("Cambios guardados");
       return;
     }
     if (res.huespedId && huesped.nuevo) setHuesped({ ...huesped, id: res.huespedId, nuevo: undefined });
@@ -93,7 +97,8 @@ export function EditarReserva({ reserva: r, catalogos, volver, guardada }: Props
           <CamposDetalle
             editando
             catalogos={catalogos}
-            estados={catalogos.estadosTodos}
+            estados={estados}
+            montosFijos={cancelada}
             huesped={huesped}
             setHuesped={setHuesped}
             origenId={origenId}

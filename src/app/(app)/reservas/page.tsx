@@ -3,7 +3,7 @@ import { FiltrosReservas } from "@/components/filtros-reservas";
 import { Paginacion } from "@/components/paginacion";
 import { TablaReservas } from "@/components/tabla-reservas";
 import { cargarCatalogos } from "@/lib/catalogos";
-import { anioMasAntiguoReservas, listarReservas } from "@/lib/reservas";
+import { anioMasAntiguoReservas, listarReservas, reservaPorId } from "@/lib/reservas";
 import { hoyColombia, listaEnteros, rangosDeMeses } from "@/lib/fechas";
 import Link from "next/link";
 
@@ -24,10 +24,13 @@ export default async function ReservasPage({ searchParams }: { searchParams: Bus
   const aniosSel = listaEnteros(anio, 1900, 2999);
   const rangos = aniosSel.length ? rangosDeMeses(aniosSel, listaEnteros(mes, 1, 12)) : null;
 
-  const [catalogos, primerAnio, { filas, total, paginas }] = await Promise.all([
+  // ?abrir=<id>: abre esa reserva al cargar (p. ej. desde el ingreso ligado en Caja).
+  const abrir = uno(sp.abrir);
+  const [catalogos, primerAnio, { filas, total, paginas }, abierta] = await Promise.all([
     cargarCatalogos(),
     anioMasAntiguoReservas(),
     listarReservas({ q, rangos, origenId: entero(origen), estadoId: entero(estado), pagina }),
+    abrir ? reservaPorId(abrir) : Promise.resolve(null),
   ]);
   const anioActual = Number(hoyColombia().slice(0, 4));
   const anios: number[] = [];
@@ -48,7 +51,7 @@ export default async function ReservasPage({ searchParams }: { searchParams: Bus
           <FiltrosReservas origenes={catalogos.origenes} estados={catalogos.estadosTodos} anios={anios} />
         </Suspense>
         <div style={{ marginTop: 14 }}>
-          <TablaReservas filas={filas} catalogos={catalogos} />
+          <TablaReservas key={abrir} filas={filas} catalogos={catalogos} inicial={abierta} />
         </div>
         <div className="pie">
           <span>

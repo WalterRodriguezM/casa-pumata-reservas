@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { useAviso } from "@/components/aviso";
 import { ChipEstado } from "@/components/chip-estado";
 import { ReservaModal } from "@/components/detalle-reserva";
@@ -8,12 +9,33 @@ import type { Catalogos } from "@/lib/catalogos";
 import { formatoFecha, formatoPesos } from "@/lib/fechas";
 import type { Reserva } from "@/lib/reservas";
 
-export function TablaReservas({ filas, catalogos }: { filas: Reserva[]; catalogos: Catalogos }) {
-  const [abiertaId, setAbiertaId] = useState<string | null>(null);
+// `inicial`: reserva que se abre al cargar (aunque no esté en esta página del listado).
+export function TablaReservas({ filas, catalogos, inicial = null }: { filas: Reserva[]; catalogos: Catalogos; inicial?: Reserva | null }) {
+  const [abiertaId, setAbiertaId] = useState<string | null>(inicial?.id ?? null);
   const [aviso, mostrar] = useAviso();
-  const abierta = filas.find((f) => f.id === abiertaId) ?? null;
+  const router = useRouter();
+  const abierta = filas.find((f) => f.id === abiertaId) ?? (inicial?.id === abiertaId ? inicial : null);
+  const cerrar = () => {
+    setAbiertaId(null);
+    // Quita ?abrir= de la dirección para que recargar no vuelva a abrirla.
+    if (inicial && abiertaId === inicial.id) {
+      const u = new URL(window.location.href);
+      u.searchParams.delete("abrir");
+      router.replace(u.pathname + u.search, { scroll: false });
+    }
+  };
 
-  if (filas.length === 0) return <div className="vacio">Ninguna reserva coincide con los filtros.</div>;
+  const modal = abierta && (
+    <ReservaModal key={abierta.id} reserva={abierta} catalogos={catalogos} cerrar={cerrar} guardada={mostrar} />
+  );
+  if (filas.length === 0)
+    return (
+      <>
+        <div className="vacio">Ninguna reserva coincide con los filtros.</div>
+        {modal}
+        {aviso}
+      </>
+    );
 
   return (
     <>
@@ -53,15 +75,7 @@ export function TablaReservas({ filas, catalogos }: { filas: Reserva[]; catalogo
           </tbody>
         </table>
       </div>
-      {abierta && (
-        <ReservaModal
-          key={abierta.id}
-          reserva={abierta}
-          catalogos={catalogos}
-          cerrar={() => setAbiertaId(null)}
-          guardada={mostrar}
-        />
-      )}
+      {modal}
       {aviso}
     </>
   );

@@ -29,9 +29,22 @@ Next.js (App Router) + Supabase (Postgres + Auth) + Vercel + Resend.
 6. Confirmaciones por correo — POSPUESTA hasta tener dominio propio
 
 ### Estado de la base (migraciones)
-Producción tiene aplicadas 001–007 y la carga de reservas 2026 del Excel.
+Producción tiene aplicadas 001–009 y la carga de reservas 2026 del Excel.
 `000_extensiones.sql` solo se corre al montar un proyecto nuevo (en
-producción ya está). La próxima migración nueva es la 008.
+producción ya está). La próxima migración nueva es la 010.
+
+### Reglas de reservas (desde la 009)
+- Ninguna reserva se elimina desde la app; la base tampoco lo permite.
+- Las fechas de una reserva activa se corrigen con «Corregir fechas»
+  (antes no se editaban). Una cancelada no cambia fechas ni montos.
+- Cancelar, corregir el reparto y reactivar solo pasan por las funciones
+  `cancelar_reserva`, `corregir_reparto` y `reactivar_reserva` (una
+  transacción cada una). Los triggers de la 009 rechazan cancelar o
+  reactivar con un update directo y tocar el ingreso ligado desde Caja.
+- El ingreso de una cancelación es un «Ingreso extra» con `reserva_id`;
+  la reserva cancelada conserva `monto_pagado` y guarda `monto_devuelto`.
+- Errores de la base: los P0001 (mensajes propios de la 009) se muestran
+  tal cual; los demás, con un texto claro y sin detalles técnicos.
 
 ### Patrones a reutilizar de La Loma
 Ver documento de patrones reutilizables del proyecto. En resumen:

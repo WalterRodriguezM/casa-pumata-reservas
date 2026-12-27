@@ -5,8 +5,10 @@ import { registrarAbono } from "@/app/(app)/reservas/actions";
 import { ErrorConexion } from "@/components/error-conexion";
 import { ChipEstado } from "@/components/chip-estado";
 import { EditarReserva } from "@/components/editar-reserva";
+import { CancelarReserva, CorregirFechas, CorregirReparto, ReactivarReserva } from "@/components/acciones-reserva";
+import { ESTADO_CANCELADA, retenidoDe } from "@/lib/cancelacion";
 import type { Catalogos } from "@/lib/catalogos";
-import { diferenciaDias, formatoFecha, formatoPesos } from "@/lib/fechas";
+import { diferenciaDias, formatoFecha, formatoPesos, hoyColombia } from "@/lib/fechas";
 import type { Reserva } from "@/lib/reservas";
 
 type Props = {
@@ -16,28 +18,44 @@ type Props = {
   guardada: (mensaje: string) => void;
 };
 
-// Detalle de solo lectura con paso a edición; lo usan el calendario y el listado.
+type Vista = "detalle" | "editar" | "fechas" | "cancelar" | "reparto" | "reactivar";
+
+// Detalle de solo lectura con paso a las acciones; lo usan el calendario, el Home y el listado.
+// Tras corregir fechas, cancelar, corregir el reparto o reactivar, el modal se cierra y el
+// servidor revalida todas las pantallas (calendario, Home, Reservas, Caja y Reportes).
 export function ReservaModal({ reserva, catalogos, cerrar, guardada }: Props) {
-  const [editando, setEditando] = useState(false);
-  if (editando) {
+  const [vista, setVista] = useState<Vista>("detalle");
+  const volver = () => setVista("detalle");
+  const listo = (m: string) => {
+    guardada(m);
+    cerrar();
+  };
+  const comunes = { r: reserva, volver, listo, hoy: hoyColombia(), catalogos };
+  if (vista === "editar") {
     return (
       <EditarReserva
         reserva={reserva}
         catalogos={catalogos}
-        volver={() => setEditando(false)}
+        volver={volver}
         guardada={(m) => {
-          setEditando(false);
+          setVista("detalle");
           guardada(m);
         }}
       />
     );
   }
-  return <DetalleReserva r={reserva} cerrar={cerrar} editar={() => setEditando(true)} abonado={guardada} />;
+  if (vista === "fechas") return <CorregirFechas {...comunes} />;
+  if (vista === "cancelar") return <CancelarReserva {...comunes} />;
+  if (vista === "reparto") return <CorregirReparto {...comunes} />;
+  if (vista === "reactivar") return <ReactivarReserva {...comunes} />;
+  return <DetalleReserva r={reserva} cerrar={cerrar} ir={setVista} abonado={guardada} />;
 }
 
-function DetalleReserva({ r, cerrar, editar, abonado }: { r: Reserva; cerrar: () => void; editar: () => void; abonado: (mensaje: string) => void }) {
+function DetalleReserva({ r, cerrar, ir, abonado }: { r: Reserva; cerrar: () => void; ir: (v: Vista) => void; abonado: (mensaje: string) => void }) {
   const noches = diferenciaDias(r.checkin, r.checkout);
   const saldo = r.montoTotal - r.montoPagado;
+  const cancelada = r.estadoId === ESTADO_CANCELADA;
+  const retenido = retenidoDe(r.montoPagado, r.montoDevuelto);
   return (
     <div className="overlay" onMouseDown={(e) => e.target === e.currentTarget && cerrar()}>
       <div className="modal" role="dialog" aria-modal="true" aria-labelledby="det-titulo">
@@ -76,18 +94,63 @@ function DetalleReserva({ r, cerrar, editar, abonado }: { r: Reserva; cerrar: ()
             <dd>{formatoPesos(r.montoTotal)}</dd>
             <dt>Pagado</dt>
             <dd>{formatoPesos(r.montoPagado)}</dd>
-            <dt>Saldo pendiente</dt>
-            <dd style={{ color: saldo > 0 ? "var(--accent)" : "var(--ok)" }}>{formatoPesos(saldo)}</dd>
+            {cancelada ? (
+              retenido !== null ? (
+                <>
+                  <dt>Devuelto al huésped</dt>
+                  <dd>{formatoPesos(r.montoDevuelto ?? 0)}</dd>
+                  <dt>Se quedó la casa</dt>
+                  <dd>{formatoPesos(retenido)}</dd>
+                </>
+              ) : (
+                r.montoPagado > 0 && (
+                  <>
+                    <dt>Reparto</dt>
+                    <dd>Sin registrar</dd>
+                  </>
+                )
+              )
+            ) : (
+              <>
+                <dt>Saldo pendiente</dt>
+                <dd style={{ color: saldo > 0 ? "var(--accent)" : "var(--ok)" }}>{formatoPesos(saldo)}</dd>
+              </>
+            )}
           </dl>
+          {cancelada && retenido !== null && retenido > 0 && (
+            <small className="reparto-info">
+              Lo que se quedó la casa está en Caja como «Ingreso extra», ligado a esta reserva.
+            </small>
+          )}
           {saldo > 0 && r.estado !== "Cancelada" && <FormularioAbono r={r} saldo={saldo} abonado={abonado} />}
         </div>
-        <div className="mf">
-          <button className="btn" onClick={cerrar}>
-            Cerrar
-          </button>
-          <button className="btn primary" onClick={editar}>
-            Editar reserva
-          </button>
+        <div className="mf entre">
+          {cancelada ? (
+            <button className="btn" onClick={() => ir("reactivar")}>
+              Reactivar reserva
+            </button>
+          ) : (
+            <button className="btn borde-peligro" onClick={() => ir("cancelar")}>
+              Cancelar reserva
+            </button>
+          )}
+          <span className="acciones-res">
+            {cancelada
+              ? r.montoDevuelto !== null &&
+                r.montoPagado > 0 && (
+                  <button className="btn" onClick={() => ir("reparto")}>
+                    Corregir reparto
+                  </button>
+                )
+              : (
+                  <button className="btn" onClick={() => ir("fechas")}>
+                    Corregir fechas
+                  </button>
+                )}
+            <button className="btn primary" onClick={() => ir("editar")}>
+              Editar reserva
+            </button>
+          </span>
         </div>
       </div>
     </div>

@@ -19,6 +19,8 @@ type Props = {
   seleccion: Rango | null;
   seleccionValida: boolean;
   resaltado?: Rango | null; // reserva recién creada
+  actual?: Rango | null; // fechas actuales de la reserva que se corrige (contorno punteado)
+  permitePasadas?: boolean; // al corregir fechas los días pasados se pueden elegir
   nombres?: boolean; // nombre del huésped sobre sus noches
   compacto?: boolean; // celdas bajas (dentro de un modal)
   libreHover: boolean;
@@ -27,7 +29,7 @@ type Props = {
 // Grilla mensual compartida por /calendario y el Paso 1 del wizard. Cada celda lleva
 // data-d con su fecha; los eventos se manejan en la grilla y se ubican con closest("[data-d]").
 export function GrillaMes({
-  anio, mes, hoy, ocupacion, seleccion, seleccionValida, resaltado, nombres, compacto, libreHover, ...eventos
+  anio, mes, hoy, ocupacion, seleccion, seleccionValida, resaltado, actual, permitePasadas, nombres, compacto, libreHover, ...eventos
 }: Props) {
   const relleno = (new Date(anio, mes, 1).getDay() + 6) % 7; // semana desde el lunes
   const diasMes = new Date(anio, mes + 1, 0).getDate();
@@ -40,7 +42,7 @@ export function GrillaMes({
     const { sale, noche, entra } = tramosDia(ocupacion, d);
     let cls = "cell";
     if (d === hoy) cls += " hoy";
-    if (d < hoy) cls += " pasada";
+    if (d < hoy && !permitePasadas) cls += " pasada";
     else if (!noche && !sale && libreHover) cls += " libre-hover";
     if (seleccion) {
       if (seleccion.a < seleccion.b) {
@@ -49,6 +51,7 @@ export function GrillaMes({
       } else if (d === seleccion.a) cls += " sel-end";
     }
     if (resaltado && d >= resaltado.a && d <= resaltado.b) cls += " nueva";
+    if (actual && d >= actual.a && d <= actual.b) cls += " actual";
 
     // El color de la barra es el del origen de la reserva (variable --c, ver .barra en globals.css).
     const color = (r: Reserva) => ({ "--c": r.origenColor }) as React.CSSProperties;

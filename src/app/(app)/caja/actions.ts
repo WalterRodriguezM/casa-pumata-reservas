@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { MOV, movConSocio } from "@/lib/cuadre";
+import { mensajeDeError } from "@/lib/cancelacion";
 import { createClient } from "@/lib/supabase/server";
 
 export type ResultadoMovimiento = { ok: true } | { ok: false; mensaje: string };
@@ -88,7 +89,8 @@ export async function actualizarMovimiento(id: string, cambio: Partial<Movimient
   if (Object.keys(fila).length === 0) return { ok: true };
 
   const { error } = await supabase.from("movimientos_caja").update(fila).eq("id", id);
-  if (error) return { ok: false, mensaje: "No se pudo guardar el cambio. Intenta de nuevo." };
+  // P0001: regla del ingreso ligado a una reserva cancelada (migración 009), con su mensaje.
+  if (error) return { ok: false, mensaje: mensajeDeError(error, "No se pudo guardar el cambio. Intenta de nuevo.") };
   revalidatePath("/", "layout");
   return { ok: true };
 }
@@ -97,7 +99,7 @@ export async function eliminarMovimiento(id: string): Promise<ResultadoMovimient
   const supabase = await sesion();
   if (!supabase) return SIN_SESION;
   const { error } = await supabase.from("movimientos_caja").delete().eq("id", id);
-  if (error) return { ok: false, mensaje: "No se pudo eliminar el movimiento. Intenta de nuevo." };
+  if (error) return { ok: false, mensaje: mensajeDeError(error, "No se pudo eliminar el movimiento. Intenta de nuevo.") };
   revalidatePath("/", "layout");
   return { ok: true };
 }

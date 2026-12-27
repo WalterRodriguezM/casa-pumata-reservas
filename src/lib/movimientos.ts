@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { todasLasFilas } from "@/lib/supabase/paginar";
+import { hay009 } from "@/lib/supabase/migracion-009";
 import { MOV, movEntra } from "@/lib/cuadre";
 import type { Item } from "@/lib/catalogos";
 import type { RangoFechas } from "@/lib/fechas";
@@ -15,6 +16,9 @@ export type Movimiento = {
   cuenta: string;
   monto: number;
   nota: string | null;
+  // Reserva cancelada a la que está ligado (ingreso de una cancelación, migración 009). Su monto
+  // y tipo solo cambian con «Corregir reparto» en la reserva, y no se borra desde Caja.
+  reservaId: string | null;
 };
 
 type Fila = {
@@ -25,6 +29,7 @@ type Fila = {
   metodo_pago_id: number;
   monto: number | string;
   nota: string | null;
+  reserva_id?: string | null;
   tipos_movimiento_caja: { nombre: string };
   metodos_pago: { nombre: string };
   socios: { nombre: string } | null;
@@ -64,7 +69,7 @@ export async function listarMovimientos(f: FiltrosMovimientos) {
   type Monto = { monto: number | string; tipo_movimiento_id: number };
 
   const [lista, montos] = await Promise.all([
-    filtrada(supabase, f, SELECT, true)
+    filtrada(supabase, f, (await hay009(supabase)) ? SELECT + ", reserva_id" : SELECT, true)
       .order("fecha", { ascending: false })
       .order("created_at", { ascending: false })
       .range(desde, desde + MOVIMIENTOS_POR_PAGINA - 1)
@@ -97,6 +102,7 @@ export async function listarMovimientos(f: FiltrosMovimientos) {
       cuenta: m.metodos_pago.nombre,
       monto: Number(m.monto),
       nota: m.nota,
+      reservaId: m.reserva_id ?? null,
     })),
     total,
     entradas,

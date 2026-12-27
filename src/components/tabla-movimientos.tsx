@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
 import { actualizarMovimiento, eliminarMovimiento, type MovimientoInput } from "@/app/(app)/caja/actions";
 import { useAviso } from "@/components/aviso";
@@ -61,7 +62,11 @@ export function TablaMovimientos({ filas, tipos, cuentas, socios }: Props) {
                   />
                 ))}
                 <td className="acciones">
-                  {confirmando === m.id ? (
+                  {m.reservaId ? (
+                    <Link className="btn ghost" href={`/reservas?abrir=${m.reservaId}`} title="Abre la reserva cancelada para corregir su reparto">
+                      Ver reserva
+                    </Link>
+                  ) : confirmando === m.id ? (
                     <span className="confirma">
                       ¿Eliminar?
                       <button className="btn peligro" onClick={() => borrar(m.id)}>
@@ -109,6 +114,25 @@ function Celda({
 
   // El socio solo aplica a devolución y aporte.
   if (campo === "socio" && !movConSocio(mov.tipoId)) return <td className="tenue">No aplica</td>;
+
+  // Ingreso de una cancelación: tipo y monto salen del reparto de la reserva y solo cambian con
+  // «Corregir reparto» en ella (la base también lo impide). Fecha, cuenta y nota sí se editan aquí.
+  if (mov.reservaId && (campo === "tipo" || campo === "monto")) {
+    const fijo = "Sale del reparto de una reserva cancelada: cámbialo con «Corregir reparto» en la reserva.";
+    return campo === "tipo" ? (
+      <td title={fijo}>
+        <span className={`tipo-chip ${entra ? "entra" : "sale"}`}>{mov.tipo}</span>
+        <br />
+        <Link className="lig-chip" href={`/reservas?abrir=${mov.reservaId}`}>
+          🔗 Cancelación de reserva · Corregir reparto
+        </Link>
+      </td>
+    ) : (
+      <td className="r" title={fijo}>
+        <b className="pos">+ {formatoPesos(mov.monto)}</b> <span aria-label="Monto fijo">🔒</span>
+      </td>
+    );
+  }
 
   if (!activa) {
     let valor: React.ReactNode;

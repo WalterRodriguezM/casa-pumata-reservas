@@ -289,6 +289,7 @@ export function ContadorHuespedes({ valor, cambiar }: { valor: number; cambiar: 
 
 export function CamposDetalle(p: {
   editando?: boolean;
+  montosFijos?: boolean; // reserva cancelada: total y pagado no se editan
   catalogos: Catalogos;
   estados: { id: number; nombre: string }[];
   huesped: Huesped | null;
@@ -310,7 +311,6 @@ export function CamposDetalle(p: {
   const nPagado = Number(p.pagado) || 0;
   const errTotal = p.total !== "" && !(nTotal > 0) ? "El total debe ser mayor a 0." : "";
   const errPagado = nTotal > 0 && nPagado > nTotal ? "El pagado no puede superar el total." : "";
-  const cancelada = p.estados.find((e) => e.id === p.estadoId)?.nombre === "Cancelada";
   return (
     <>
       <BuscadorHuesped catalogos={p.catalogos} huesped={p.huesped} setHuesped={p.setHuesped} />
@@ -327,16 +327,17 @@ export function CamposDetalle(p: {
             inputMode="numeric"
             placeholder="Solo números"
             value={p.total}
+            disabled={p.montosFijos}
             onChange={(e) => p.setTotal(soloDigitos(e.target.value))}
             className={errTotal ? "invalid" : ""}
           />
           {errTotal && <small className="err">{errTotal}</small>}
         </label>
       </div>
-      {cancelada && (
-        <div className="alert" role="status">
-          Al cancelar, las fechas quedan libres en el calendario.
-        </div>
+      {p.montosFijos && (
+        <small className="ayuda" style={{ margin: 0 }}>
+          Reserva cancelada: el total y lo pagado no se cambian. Para el reparto usa «Corregir reparto».
+        </small>
       )}
       <div className="row">
         <label>
@@ -345,6 +346,7 @@ export function CamposDetalle(p: {
             id="pagado"
             inputMode="numeric"
             value={p.pagado}
+            disabled={p.montosFijos}
             onChange={(e) => p.setPagado(soloDigitos(e.target.value))}
             className={errPagado ? "invalid" : ""}
           />

@@ -1926,3 +1926,111 @@ b.neg {
     width: min(290px, calc(100vw - 32px));
   }
 }
+
+/* corregir fechas, cancelar, corregir reparto y reactivar (acciones-reserva.tsx) */
+.cmp {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.cmp > div {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: grid;
+  gap: 2px;
+  align-content: start;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cmp small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.cmp .nv {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.aviso {
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 14px;
+  display: grid;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+.aviso .check {
+  padding: 4px 0 0;
+}
+.suma {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  font-size: 15px;
+}
+.suma.mal b {
+  color: var(--bad-ink);
+}
+.suma.ok b {
+  color: var(--ok);
+}
+.retencion {
+  display: grid;
+  gap: 10px;
+  border: 1px dashed var(--accent);
+  border-radius: 10px;
+  padding: 12px;
+  background: var(--accent-soft);
+  font-size: 14px;
+}
+.nota-ok {
+  background: var(--ok-soft);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 14px;
+}
+.cell.actual {
+  outline: 2px dashed var(--muted);
+  outline-offset: -3px;
+}
+.reparto-info {
+  font-size: 14px;
+  color: var(--muted);
+}
+.mf .acciones-res {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.btn.borde-peligro {
+  color: var(--bad-ink);
+  border-color: var(--bad);
+}
+.lig-chip {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--ink);
+  text-decoration: none;
+}
+@media (max-width: 560px) {
+  .mf.entre {
+    flex-wrap: wrap;
+  }
+  .mf .acciones-res {
+    width: 100%;
+  }
+  .mf .acciones-res .btn,
+  .mf.entre > .btn {
+    flex: 1 1 auto;
+  }
+}
