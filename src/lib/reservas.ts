@@ -1,7 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { sumarDias, type RangoFechas } from "@/lib/fechas";
 import { colorOrigen } from "@/lib/catalogos";
-import { hay009 } from "@/lib/supabase/migracion-009";
 import { todasLasFilas } from "@/lib/supabase/paginar";
 
 export type Reserva = {
@@ -42,7 +41,7 @@ type Fila = {
   numero_huespedes: number;
   monto_total: number | string;
   monto_pagado: number | string;
-  monto_devuelto?: number | string | null;
+  monto_devuelto: number | string | null;
   notas: string | null;
   huespedes: {
     nombre_completo: string;
@@ -58,13 +57,9 @@ type Fila = {
 
 const CANCELADA = 3;
 
-const SELECT_BASE = `id, huesped_id, origen_reserva_id, metodo_pago_id, estado_reserva_id, fecha_checkin, fecha_checkout, numero_huespedes, monto_total, monto_pagado, notas,
+const SELECT = `id, huesped_id, origen_reserva_id, metodo_pago_id, estado_reserva_id, fecha_checkin, fecha_checkout, numero_huespedes, monto_total, monto_pagado, monto_devuelto, notas,
        huespedes(nombre_completo, numero_documento, telefono, correo, tipos_documento(nombre)),
        origenes_reserva(nombre, color), metodos_pago(nombre), estados_reserva(nombre)`;
-
-type Cliente = Awaited<ReturnType<typeof createClient>>;
-const columnas = async (supabase: Cliente) =>
-  (await hay009(supabase)) ? SELECT_BASE.replace("monto_pagado,", "monto_pagado, monto_devuelto,") : SELECT_BASE;
 
 function mapear(f: Fila): Reserva {
   return {
@@ -100,7 +95,7 @@ export async function reservasActivas(hoy: string): Promise<Reserva[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("reservas")
-    .select(await columnas(supabase))
+    .select(SELECT)
     .neq("estado_reserva_id", CANCELADA)
     .gte("fecha_checkout", sumarDias(hoy, -365))
     .order("fecha_checkin")
@@ -124,7 +119,6 @@ export type FiltrosReservas = {
 export async function listarReservas(f: FiltrosReservas) {
   const supabase = await createClient();
   const desde = (f.pagina - 1) * POR_PAGINA;
-  const SELECT = await columnas(supabase);
   let query = supabase
     .from("reservas")
     .select(f.q ? SELECT.replace("huespedes(", "huespedes!inner(") : SELECT, { count: "exact" })
@@ -158,7 +152,7 @@ export async function reservaPorId(id: string): Promise<Reserva | null> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("reservas")
-    .select(await columnas(supabase))
+    .select(SELECT)
     .eq("id", id)
     .maybeSingle()
     .overrideTypes<Fila, { merge: false }>();
@@ -169,7 +163,6 @@ export async function reservaPorId(id: string): Promise<Reserva | null> {
 // Todas las reservas no canceladas, sin límite de fechas (para corregir fechas hacia el pasado).
 export async function todasLasActivas(): Promise<Reserva[]> {
   const supabase = await createClient();
-  const SELECT = await columnas(supabase);
   const filas = await todasLasFilas<Fila>(({ desde, hasta, contar }) =>
     supabase
       .from("reservas")

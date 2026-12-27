@@ -12,7 +12,6 @@ import {
   type Reparto,
 } from "@/lib/cancelacion";
 import { todasLasActivas, type Reserva } from "@/lib/reservas";
-import { hay009 } from "@/lib/supabase/migracion-009";
 import {
   errorCorreo,
   errorDocumento,
@@ -333,10 +332,6 @@ export async function registrarAbono(reservaId: string, monto: number): Promise<
 export type ResultadoAccion = { ok: true } | { ok: false; mensaje: string };
 
 const SIN_SESION: ResultadoAccion = { ok: false, mensaje: "Tu sesión expiró. Vuelve a iniciar sesión." };
-const SIN_009: ResultadoAccion = {
-  ok: false,
-  mensaje: "Esta acción necesita la migración 009 en la base de datos. Todavía no está aplicada.",
-};
 
 async function sesion() {
   const supabase = await createClient();
@@ -428,7 +423,6 @@ async function pagadoDe(supabase: NonNullable<Awaited<ReturnType<typeof sesion>>
 export async function cancelarReserva(reservaId: string, reparto: Reparto): Promise<ResultadoAccion> {
   const supabase = await sesion();
   if (!supabase) return SIN_SESION;
-  if (!(await hay009(supabase))) return SIN_009;
   const actual = await pagadoDe(supabase, reservaId);
   if (!actual) return { ok: false, mensaje: "No se encontró la reserva. Recarga la página." };
   const r = repartoValido(reparto);
@@ -451,7 +445,6 @@ export async function cancelarReserva(reservaId: string, reparto: Reparto): Prom
 export async function corregirReparto(reservaId: string, reparto: Reparto): Promise<ResultadoAccion> {
   const supabase = await sesion();
   if (!supabase) return SIN_SESION;
-  if (!(await hay009(supabase))) return SIN_009;
   const actual = await pagadoDe(supabase, reservaId);
   if (!actual) return { ok: false, mensaje: "No se encontró la reserva. Recarga la página." };
   const r = repartoValido(reparto);
@@ -475,7 +468,6 @@ export async function reactivarReserva(reservaId: string, estadoId: number): Pro
   if (estadoId !== 1 && estadoId !== 2) return { ok: false, mensaje: "Elige si queda pendiente o confirmada." };
   const supabase = await sesion();
   if (!supabase) return SIN_SESION;
-  if (!(await hay009(supabase))) return SIN_009;
 
   const { error } = await supabase.rpc("reactivar_reserva", { p_reserva: reservaId, p_estado: estadoId });
   if (error)
@@ -494,7 +486,7 @@ export async function reactivarReserva(reservaId: string, estadoId: number): Pro
 // El «Ingreso extra» ligado a una reserva cancelada (lo que se quedó la casa), o null.
 export async function retencionDe(reservaId: string): Promise<{ monto: number; cuentaId: number; fecha: string } | null> {
   const supabase = await sesion();
-  if (!supabase || !(await hay009(supabase))) return null;
+  if (!supabase) return null;
   const { data } = await supabase
     .from("movimientos_caja")
     .select("monto, metodo_pago_id, fecha")

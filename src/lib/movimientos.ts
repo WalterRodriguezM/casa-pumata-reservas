@@ -1,6 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
 import { todasLasFilas } from "@/lib/supabase/paginar";
-import { hay009 } from "@/lib/supabase/migracion-009";
 import { MOV, movEntra } from "@/lib/cuadre";
 import type { Item } from "@/lib/catalogos";
 import type { RangoFechas } from "@/lib/fechas";
@@ -29,7 +28,7 @@ type Fila = {
   metodo_pago_id: number;
   monto: number | string;
   nota: string | null;
-  reserva_id?: string | null;
+  reserva_id: string | null;
   tipos_movimiento_caja: { nombre: string };
   metodos_pago: { nombre: string };
   socios: { nombre: string } | null;
@@ -38,7 +37,7 @@ type Fila = {
 export const MOVIMIENTOS_POR_PAGINA = 20;
 
 const SELECT =
-  "id, fecha, tipo_movimiento_id, socio_id, metodo_pago_id, monto, nota, tipos_movimiento_caja(nombre), metodos_pago(nombre), socios(nombre)";
+  "id, fecha, tipo_movimiento_id, socio_id, metodo_pago_id, monto, nota, reserva_id, tipos_movimiento_caja(nombre), metodos_pago(nombre), socios(nombre)";
 
 export type FiltrosMovimientos = {
   rangos: RangoFechas[] | null; // null = sin filtro de fecha
@@ -69,7 +68,7 @@ export async function listarMovimientos(f: FiltrosMovimientos) {
   type Monto = { monto: number | string; tipo_movimiento_id: number };
 
   const [lista, montos] = await Promise.all([
-    filtrada(supabase, f, (await hay009(supabase)) ? SELECT + ", reserva_id" : SELECT, true)
+    filtrada(supabase, f, SELECT, true)
       .order("fecha", { ascending: false })
       .order("created_at", { ascending: false })
       .range(desde, desde + MOVIMIENTOS_POR_PAGINA - 1)
@@ -102,7 +101,7 @@ export async function listarMovimientos(f: FiltrosMovimientos) {
       cuenta: m.metodos_pago.nombre,
       monto: Number(m.monto),
       nota: m.nota,
-      reservaId: m.reserva_id ?? null,
+      reservaId: m.reserva_id,
     })),
     total,
     entradas,
