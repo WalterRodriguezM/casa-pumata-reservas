@@ -215,7 +215,7 @@ export async function cargarDatos(anio: number): Promise<Datos> {
       >(),
     supabase
       .from("gastos")
-      .select("fecha, monto, tipo, descripcion, categorias_gasto(nombre), metodos_pago(nombre), socios(nombre)")
+      .select("fecha, monto, tipo, descripcion, categorias_gasto(nombre), metodos_pago(nombre), socios!socio_id(nombre)")
       .gte("fecha", desde)
       .lte("fecha", hasta)
       .limit(10000)

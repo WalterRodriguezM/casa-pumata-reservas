@@ -37,7 +37,7 @@ type Fila = {
 export const GASTOS_POR_PAGINA = 20;
 
 const SELECT =
-  "id, fecha, tipo, socio_id, categoria_gasto_id, metodo_pago_id, monto, descripcion, categorias_gasto(nombre), metodos_pago(nombre), socios(nombre)";
+  "id, fecha, tipo, socio_id, categoria_gasto_id, metodo_pago_id, monto, descripcion, categorias_gasto(nombre), metodos_pago(nombre), socios!socio_id(nombre)";
 
 export type FiltrosGastos = {
   rangos: RangoFechas[] | null; // fechas inclusivas YYYY-MM-DD; null = sin filtro de fecha
