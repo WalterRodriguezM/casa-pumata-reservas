@@ -41,13 +41,13 @@ export function FiltrosGastos({ categorias, cuentas, socios, anios, anioActual, 
     router.replace(`${ruta}?${nuevo.toString()}`);
   };
 
-  const hayFiltros = ["anio", "mes", "tipo", "socio", "categoria", "cuenta"].some((k) => params.get(k));
+  const hayFiltros = ["anio", "mes", "tipo", "socio", "pagado", "categoria", "cuenta"].some((k) => params.get(k));
 
   return (
-    <div className="filtros">
+    <div className="filtros alineados f7">
       <SeleccionMultiple
         etiqueta="Año"
-        todos="Todos los años"
+        todos="Todos"
         plural="años"
         opciones={anios.map((a) => ({ valor: String(a), nombre: String(a) }))}
         valor={aniosSel}
@@ -55,7 +55,7 @@ export function FiltrosGastos({ categorias, cuentas, socios, anios, anioActual, 
       />
       <SeleccionMultiple
         etiqueta="Mes"
-        todos="Todos los meses"
+        todos="Todos"
         plural="meses"
         opciones={MESES.map((m, i) => ({ valor: String(i + 1), nombre: m.charAt(0).toUpperCase() + m.slice(1), corto: m.charAt(0).toUpperCase() + m.slice(1, 3) }))}
         valor={meses}
@@ -82,6 +82,18 @@ export function FiltrosGastos({ categorias, cuentas, socios, anios, anioActual, 
           <option value="pendiente">Por confirmar</option>
         </select>
       </label>
+      <label>
+        Pagado por
+        <select value={params.get("pagado") ?? ""} onChange={(e) => ir({ pagado: e.target.value })}>
+          <option value="">Todos</option>
+          <option value="caja">Caja de la casa</option>
+          {socios.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.nombre}
+            </option>
+          ))}
+        </select>
+      </label>
       <SeleccionMultiple
         etiqueta="Categoría"
         todos="Todas"
@@ -103,7 +115,7 @@ export function FiltrosGastos({ categorias, cuentas, socios, anios, anioActual, 
         </select>
       </label>
       {hayFiltros && (
-        <button className="btn ghost" onClick={() => router.replace(ruta)}>
+        <button className="btn ghost reiniciar" onClick={() => router.replace(ruta)}>
           Mes actual
         </button>
       )}

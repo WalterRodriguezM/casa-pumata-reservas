@@ -4,8 +4,9 @@ import { VistaCuadre } from "@/components/cuadre";
 import { FiltrosReportes } from "@/components/filtros-reportes";
 import { GraficoMeses, type MesGrafico } from "@/components/grafico-meses";
 import { MESES, formatoPesosSigno as pesos, hoyColombia } from "@/lib/fechas";
+import { MOV } from "@/lib/cuadre";
 import {
-  agregar, calcularCuadre, cargarDatos, cargarSocios, etiquetaPeriodo, gastosPorCategoria, ingresosPorOrigen, leerFiltros,
+  agregar, calcularCuadre, calcularSaldosAHoy, cargarDatos, cargarHistorico, cargarSocios, etiquetaPeriodo, gastosPorCategoria, ingresosPorOrigen, leerFiltros,
   periodo, periodoAnterior, primerAnioConDatos, type Busqueda,
 } from "@/lib/reportes";
 
@@ -32,8 +33,9 @@ export default async function ReportesPage({ searchParams }: { searchParams: Pro
     </div>
   );
   if (vista === "cuadre") {
-    const socios = await cargarSocios();
+    const [socios, historico] = await Promise.all([cargarSocios(), cargarHistorico()]);
     const cuadre = calcularCuadre(datos, periodo(anio, mesesSel), hoy, socios);
+    const saldosHoy = calcularSaldosAHoy(historico.filas, socios);
     return (
       <div className="wrap estrecho">
         <header className="topbar">
@@ -45,7 +47,7 @@ export default async function ReportesPage({ searchParams }: { searchParams: Pro
           </Suspense>
         </header>
         {pestanas}
-        <VistaCuadre c={cuadre} etq={etq} />
+        <VistaCuadre c={cuadre} hoy={saldosHoy} ana={historico.movimientosAna} etq={etq} />
       </div>
     );
   }
@@ -63,6 +65,7 @@ export default async function ReportesPage({ searchParams }: { searchParams: Pro
   }));
   const anual = agregar(datos, periodo(anio, []), hoy);
   const categorias = gastosPorCategoria(A.gastos);
+  const pagadosSocios = A.gastos.filter((g) => g.pagadoPor !== null).reduce((a, g) => a + g.monto, 0);
   const origenes = ingresosPorOrigen(A.reservas);
 
   return (
@@ -80,9 +83,12 @@ export default async function ReportesPage({ searchParams }: { searchParams: Pro
       <section className="kpis" aria-label="Resumen del período">
         <Kpi t="Ingresos cobrados" v={pesos(A.ingresos)} n={`${A.reservas.length} reservas con check-in en el período`}
           d={comparar && <Delta cur={A.ingresos} ant={P?.ingresos} bueno={1} etq={etqPrevio} />} />
-        <Kpi t="Gastos de la casa" v={pesos(A.gastosTotal)} n={`${A.gastos.length} gastos registrados`}
+        <Kpi t="Ingresos extra" v={pesos(A.extras)} n={`${A.movimientos.filter((m) => m.tipoId === MOV.INGRESO_EXTRA).length} movimientos de caja`}
+          d={comparar && <Delta cur={A.extras} ant={P?.extras} bueno={1} etq={etqPrevio} />} />
+        <Kpi t="Gastos de la casa" v={pesos(A.gastosTotal)}
+          n={`${A.gastos.length} gastos registrados${pagadosSocios ? ` · ${pesos(pagadosSocios)} pagados por socios` : ""}`}
           d={comparar && <Delta cur={A.gastosTotal} ant={P?.gastosTotal} bueno={-1} etq={etqPrevio} />} />
-        <Kpi t="Utilidad" v={(A.balance >= 0 ? "+ " : "") + pesos(A.balance)} n="Ingresos cobrados − gastos de la casa" tono={A.balance < 0 ? "neg" : "pos"}
+        <Kpi t="Utilidad" v={(A.balance >= 0 ? "+ " : "") + pesos(A.balance)} n="Cobrado + extra − gastos de la casa" tono={A.balance < 0 ? "neg" : "pos"}
           d={comparar && <Delta cur={A.balance} ant={P?.balance} bueno={1} etq={etqPrevio} />} />
         <Kpi t="Ocupación" v={A.dias ? `${A.pct}%` : "—"} n={A.dias ? `${A.ocupados} de ${A.dias} noches` : "Período sin noches transcurridas"}
           d={comparar && A.dias > 0 && <Delta cur={A.pct} ant={P?.pct} bueno={1} pp etq={etqPrevio} />} />
@@ -142,6 +148,7 @@ export default async function ReportesPage({ searchParams }: { searchParams: Pro
                 ) : (
                   <>
                     <FilaCmp n="Ingresos cobrados" a={A.ingresos} b={P.ingresos} bueno={1} f={pesos} />
+                    <FilaCmp n="Ingresos extra" a={A.extras} b={P.extras} bueno={1} f={pesos} />
                     <FilaCmp n="Gastos" a={A.gastosTotal} b={P.gastosTotal} bueno={-1} f={pesos} />
                     <FilaCmp n="Balance" a={A.balance} b={P.balance} bueno={1} f={pesos} />
                     <FilaCmp n="Reservas" a={A.reservas.length} b={P.reservas.length} bueno={1} f={String} />
@@ -165,7 +172,7 @@ export default async function ReportesPage({ searchParams }: { searchParams: Pro
             <thead>
               <tr>
                 <th>Mes</th><th className="r">Reservas</th><th className="r">Noches</th><th className="r">Ocupación</th>
-                <th className="r">Ingresos</th><th className="r">Gastos</th><th className="r">Balance</th>
+                <th className="r">Ingresos</th><th className="r">Ingresos extra</th><th className="r">Gastos</th><th className="r">Balance</th>
               </tr>
             </thead>
             <tbody>
@@ -173,13 +180,14 @@ export default async function ReportesPage({ searchParams }: { searchParams: Pro
                 <tr key={x.i} className={mesesSel.includes(x.i) ? "sel" : ""}>
                   <td>{cap(MESES[x.i - 1])}</td>
                   {x.dias === 0 ? (
-                    <><td className="r">—</td><td className="r">—</td><td className="r">—</td><td className="r">—</td><td className="r">—</td><td className="r">—</td></>
+                    <><td className="r">—</td><td className="r">—</td><td className="r">—</td><td className="r">—</td><td className="r">—</td><td className="r">—</td><td className="r">—</td></>
                   ) : (
                     <>
                       <td className="r">{x.reservas.length}</td>
                       <td className="r">{x.noches}</td>
                       <td className="r">{x.pct}%</td>
                       <td className="r">{pesos(x.ingresos)}</td>
+                      <td className="r">{pesos(x.extras)}</td>
                       <td className="r">{pesos(x.gastosTotal)}</td>
                       <td className={`r ${x.balance < 0 ? "neg" : ""}`}>{pesos(x.balance)}</td>
                     </>
@@ -192,6 +200,7 @@ export default async function ReportesPage({ searchParams }: { searchParams: Pro
                 <td className="r">{anual.noches}</td>
                 <td className="r">{anual.dias ? anual.pct + "%" : "—"}</td>
                 <td className="r">{pesos(anual.ingresos)}</td>
+                <td className="r">{pesos(anual.extras)}</td>
                 <td className="r">{pesos(anual.gastosTotal)}</td>
                 <td className={`r ${anual.balance < 0 ? "neg" : ""}`}>{pesos(anual.balance)}</td>
               </tr>
@@ -200,7 +209,7 @@ export default async function ReportesPage({ searchParams }: { searchParams: Pro
         </div>
         <p className="nota">
           Ocupación = noches ocupadas (del check-in a la noche anterior al check-out) sobre las noches transcurridas del período.
-          Las reservas canceladas no cuentan.
+          Las reservas canceladas no cuentan. Balance = ingresos cobrados + ingresos extra − gastos de la casa.
         </p>
       </section>
     </div>

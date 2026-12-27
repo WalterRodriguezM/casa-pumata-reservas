@@ -33,6 +33,8 @@ export default async function GastosPage({ searchParams }: { searchParams: Busqu
   const tipo: TipoGasto | null = tipoParam === "casa" || tipoParam === "personal" ? tipoParam : null;
   const socioParam = uno(sp.socio);
   const socio = socioParam === "pendiente" ? "pendiente" : entero(socioParam);
+  const pagadoParam = uno(sp.pagado);
+  const pagadoPor = pagadoParam === "caja" ? "caja" : entero(pagadoParam);
   const categorias = listaEnteros(uno(sp.categoria), 1, 32767);
   const cuenta = entero(uno(sp.cuenta));
   const pagina = Math.max(1, entero(uno(sp.pagina)) ?? 1);
@@ -41,7 +43,7 @@ export default async function GastosPage({ searchParams }: { searchParams: Busqu
     catalogosGastos(),
     anioMasAntiguoGastos(),
     gastosPendientes(),
-    listarGastos({ rangos, tipo, socio, categoriaIds: categorias, cuentaId: cuenta, pagina }),
+    listarGastos({ rangos, tipo, socio, pagadoPor, categoriaIds: categorias, cuentaId: cuenta, pagina }),
   ]);
   const anios: number[] = [];
   for (let a = anioActual + 1; a >= Math.min(primerAnio ?? anioActual, anioActual - 1); a--) anios.push(a);
@@ -51,6 +53,7 @@ export default async function GastosPage({ searchParams }: { searchParams: Busqu
     mes: mesParam || undefined,
     tipo: tipo ?? undefined,
     socio: socioParam || undefined,
+    pagado: pagadoParam || undefined,
     categoria: categorias.length ? categorias.join(",") : undefined,
     cuenta: cuenta ? String(cuenta) : undefined,
   };

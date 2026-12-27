@@ -1079,7 +1079,7 @@ table.edit td.acciones {
 }
 .bar {
   display: grid;
-  grid-template-columns: 78px 1fr auto;
+  grid-template-columns: 104px 1fr auto;
   gap: 10px;
   align-items: center;
   margin: 8px 0;
@@ -1584,4 +1584,287 @@ td.neg {
   color: var(--ok);
   font-weight: 500;
   font-size: 14px;
+}
+
+/* caja y saldos a hoy (migración 008) */
+.hoy {
+  --hoy-bg: #123b3a;
+  --hoy-tile: #1c4a48;
+  --hoy-ink: #e7efed;
+  --hoy-muted: #bfd6d1;
+  background: var(--hoy-bg);
+  color: var(--hoy-ink);
+  border-radius: 12px;
+  padding: clamp(14px, 2vw, 24px);
+  display: grid;
+  gap: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  .hoy {
+    --hoy-bg: #0b2a29;
+    --hoy-tile: #143a39;
+  }
+}
+.hoy-h {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.hoy h2 {
+  color: #fff;
+}
+.hoy-etq {
+  font-size: 13px;
+  color: var(--hoy-muted);
+  border: 1px solid #3d6b68;
+  border-radius: 20px;
+  padding: 3px 12px;
+}
+.hoy-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+}
+.hoy-grid > div {
+  background: var(--hoy-tile);
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: grid;
+  gap: 2px;
+  align-content: start;
+}
+.hoy-grid .t {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-weight: 500;
+  color: var(--hoy-muted);
+}
+.hoy-grid .v {
+  font: 700 22px/1.1 var(--font-display), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+}
+.hoy-grid .n {
+  font-size: 12px;
+  color: var(--hoy-muted);
+}
+.hoy-grid > .hoy-caja {
+  background: var(--surface);
+  color: var(--ink);
+}
+.hoy-caja .t,
+.hoy-caja .n {
+  color: var(--muted);
+}
+.hoy-caja .v {
+  font-size: 26px;
+}
+.hoy-caja .v.pos {
+  color: var(--ok);
+}
+.hoy-caja .v.neg {
+  color: var(--bad-ink);
+}
+.hoy-nota {
+  margin: 0;
+  font-size: 13px;
+  color: var(--hoy-muted);
+}
+.paso.utilidad {
+  background: var(--ing-soft);
+}
+.fechas-nota {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+  background: var(--bg);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+.fechas-nota b {
+  color: var(--ink);
+}
+.linea .mas {
+  color: var(--ok);
+}
+.bolsillo {
+  margin-top: 10px;
+  background: var(--ing-soft);
+  border-radius: 8px;
+  padding: 8px 12px;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.bolsillo small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+.t-sec {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 500;
+  margin-top: 2px;
+}
+.t-sec .tenue {
+  text-transform: none;
+  letter-spacing: 0;
+}
+.prestamo {
+  margin-top: 14px;
+  border-top: 1px dashed var(--line);
+  padding-top: 12px;
+}
+.movs-ana {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.movs-ana div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 3px 0;
+  font-variant-numeric: tabular-nums;
+}
+.tipo-chip.entra {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.tipo-chip.sale {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+b.pos {
+  color: var(--ok);
+}
+b.neg {
+  color: var(--bad-ink);
+}
+.chips-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+.chips-info span {
+  background: var(--bg);
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-size: 14px;
+}
+.seg-mov button {
+  border-bottom: 1px solid var(--line);
+}
+.seg-mov button:nth-child(2n) {
+  border-right: 0;
+}
+.seg-mov button:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  border-bottom: 0;
+}
+.seg.invalid {
+  border-color: var(--bad-ink);
+}
+.nota-campo {
+  font-size: 13px;
+  color: var(--muted);
+  background: var(--bg);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
+/* Filtros alineados (Gastos y Caja): misma altura, letra y flecha en selección simple y múltiple,
+   repartidos en columnas iguales para que ningún filtro quede solo ocupando una fila. */
+.filtros.alineados {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+  gap: 10px;
+  align-items: end;
+}
+.filtros.f7 {
+  --cols: 7;
+}
+.filtros.f4 {
+  --cols: 4;
+}
+@media (max-width: 1180px) {
+  .filtros.f7 {
+    --cols: 4; /* 4 + 3 */
+  }
+}
+@media (max-width: 720px) {
+  .filtros.alineados {
+    --cols: 2;
+  }
+}
+@media (max-width: 340px) {
+  .filtros.alineados {
+    --cols: 1;
+  }
+}
+.filtros.alineados > * {
+  min-width: 0;
+}
+.filtros.alineados > label,
+.filtros.alineados > .ms {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.filtros.alineados select,
+.filtros.alineados .ms-b {
+  appearance: none;
+  -webkit-appearance: none;
+  box-sizing: border-box;
+  height: 40px;
+  width: 100%;
+  margin: 0;
+  padding: 0 32px 0 10px;
+  font: 400 15px/1.2 var(--font-body), system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--bg)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%237f9294' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    no-repeat right 11px center / 12px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: pointer;
+}
+.filtros.alineados .ms-b small {
+  display: none; /* la flecha es la misma imagen que la de los select */
+}
+.filtros.alineados .ms-b.on {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 6.5l5-5 5 5' fill='none' stroke='%237f9294' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.filtros.alineados select:focus-visible,
+.filtros.alineados .ms-b:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.filtros.alineados .reiniciar {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+@media (max-width: 720px) {
+  /* En dos columnas la lista de casillas no se sale de la pantalla: en la columna derecha abre hacia la izquierda. */
+  .filtros.alineados .ms-pop {
+    min-width: min(220px, calc(100vw - 32px));
+    max-width: calc(100vw - 32px);
+  }
+  .filtros.alineados .ms:nth-child(2n) .ms-pop {
+    left: auto;
+    right: 0;
+  }
 }

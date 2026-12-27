@@ -10,6 +10,7 @@ export type GastoInput = {
   fecha: string;
   tipo: TipoGasto;
   socioId: number | null; // solo en personal; null = «Por confirmar»
+  pagadoPorId: number | null; // solo en casa: socio que lo pagó de su bolsillo; null = caja de la casa
   categoriaId: number; // en personal se ignora: siempre «Personal»
   metodoId: number; // con qué se pagó
   monto: number;
@@ -22,6 +23,7 @@ function validar(g: Partial<GastoInput>): string | null {
   if (g.fecha !== undefined && !RE_FECHA.test(g.fecha)) return "Elige la fecha del gasto.";
   if (g.tipo !== undefined && g.tipo !== "casa" && g.tipo !== "personal") return "Elige el tipo de gasto.";
   if (g.socioId !== undefined && g.socioId !== null && !Number.isInteger(g.socioId)) return "Elige un socio.";
+  if (g.pagadoPorId !== undefined && g.pagadoPorId !== null && !Number.isInteger(g.pagadoPorId)) return "Elige quién lo pagó.";
   if (g.categoriaId !== undefined && !Number.isInteger(g.categoriaId)) return "Elige una categoría.";
   if (g.metodoId !== undefined && !Number.isInteger(g.metodoId)) return "Elige con qué se pagó.";
   if (g.monto !== undefined && !(g.monto > 0 && g.monto < 1e10)) return "El monto debe ser mayor a 0.";
@@ -52,6 +54,7 @@ export async function crearGasto(g: GastoInput): Promise<ResultadoGasto> {
     fecha: g.fecha,
     tipo: g.tipo,
     socio_id: personal ? g.socioId : null,
+    pagado_por_socio_id: personal ? null : g.pagadoPorId,
     categoria_gasto_id: personal ? CATEGORIA_PERSONAL : g.categoriaId,
     metodo_pago_id: g.metodoId,
     monto: g.monto,
@@ -75,6 +78,7 @@ export async function actualizarGasto(id: string, cambio: Partial<GastoInput>): 
   if (cambio.descripcion !== undefined) fila.descripcion = cambio.descripcion.trim() || null;
   if (cambio.socioId !== undefined) fila.socio_id = cambio.socioId;
   if (cambio.categoriaId !== undefined) fila.categoria_gasto_id = cambio.categoriaId;
+  if (cambio.pagadoPorId !== undefined) fila.pagado_por_socio_id = cambio.pagadoPorId;
   // Cambiar el tipo ajusta socio y categoría para respetar las reglas de la base.
   if (cambio.tipo === "casa") {
     fila.tipo = "casa";
@@ -83,6 +87,7 @@ export async function actualizarGasto(id: string, cambio: Partial<GastoInput>): 
   } else if (cambio.tipo === "personal") {
     fila.tipo = "personal";
     fila.categoria_gasto_id = CATEGORIA_PERSONAL;
+    fila.pagado_por_socio_id = null; // «¿Quién lo pagó?» solo aplica a gastos de la casa
   }
   if (Object.keys(fila).length === 0) return { ok: true };
 

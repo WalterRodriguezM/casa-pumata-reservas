@@ -41,12 +41,15 @@ function ModalGasto({
   const [monto, setMonto] = useState("");
   const [socioId, setSocioId] = useState(""); // "" = aún sin elegir; "0" = Por confirmar
   const [categoriaId, setCategoriaId] = useState("");
+  const [pagadoPorId, setPagadoPorId] = useState(""); // "" = caja de la casa
   const [metodoId, setMetodoId] = useState(String(efectivo));
   const [descripcion, setDescripcion] = useState("");
   const [errores, setErrores] = useState<{ fecha?: string; monto?: string; socio?: string; categoria?: string; envio?: string }>({});
   const [enviando, iniciar] = useTransition();
   const [ultimo, setUltimo] = useState<string | null>(null);
   const primero = useRef<HTMLSelectElement>(null);
+
+  const pagador = socios.find((s) => String(s.id) === pagadoPorId)?.nombre ?? null;
 
   // nuevo = true: guarda y deja el formulario abierto para registrar otro gasto.
   const guardar = (nuevo: boolean) => {
@@ -64,13 +67,19 @@ function ModalGasto({
         fecha,
         tipo,
         socioId: tipo === "personal" && socioId !== "0" ? Number(socioId) : null,
+        pagadoPorId: tipo === "casa" && pagadoPorId ? Number(pagadoPorId) : null,
         categoriaId: tipo === "casa" ? Number(categoriaId) : 0,
         metodoId: Number(metodoId),
         monto: Number(monto),
         descripcion,
       });
       if (r.ok) {
-        const quien = tipo === "personal" ? ` · ${socios.find((s) => s.id === Number(socioId))?.nombre ?? "Por confirmar"}` : "";
+        const quien =
+          tipo === "personal"
+            ? ` · ${socios.find((s) => s.id === Number(socioId))?.nombre ?? "Por confirmar"}`
+            : pagador
+              ? ` · pagó ${pagador}`
+              : "";
         const mensaje = `Gasto registrado: ${tipo === "casa" ? "Casa" : "Personal"}${quien} · ${formatoPesos(Number(monto))}`;
         if (!nuevo) return creado(mensaje, true);
         // Conserva tipo, fecha, socio y cuenta; limpia lo que cambia de un gasto a otro.
@@ -154,6 +163,27 @@ function ModalGasto({
               {errores.categoria && <small className="err">{errores.categoria}</small>}
             </label>
           )}
+          {tipo === "casa" && (
+            <div>
+              <span className="ayuda" style={{ fontWeight: 500 }}>¿Quién lo pagó?</span>
+              <div className="seg" style={{ gridTemplateColumns: `repeat(${socios.length + 1}, minmax(0, 1fr))` }}>
+                <button type="button" aria-pressed={pagadoPorId === ""} onClick={() => setPagadoPorId("")}>
+                  Caja<small>de la casa</small>
+                </button>
+                {socios.map((s) => (
+                  <button key={s.id} type="button" aria-pressed={pagadoPorId === String(s.id)} onClick={() => setPagadoPorId(String(s.id))}>
+                    {s.nombre}
+                    <small>de su bolsillo</small>
+                  </button>
+                ))}
+              </div>
+              {pagador && (
+                <small className="ayuda" style={{ margin: "4px 0 0", display: "block" }}>
+                  Se resta de la utilidad igual que cualquier gasto, y se le suma al saldo de {pagador}: la casa se lo debe.
+                </small>
+              )}
+            </div>
+          )}
           <label>
             ¿Con qué se pagó?
             <select value={metodoId} onChange={(e) => setMetodoId(e.target.value)}>
@@ -163,7 +193,9 @@ function ModalGasto({
                 </option>
               ))}
             </select>
-            <small className="ayuda" style={{ margin: 0 }}>Efectivo o la cuenta de donde salió la plata. Sirve para ver cuánto sale de cada cuenta.</small>
+            <small className="ayuda" style={{ margin: 0 }}>{pagador && tipo === "casa"
+                ? `Con un socio, en «Gastos por cuenta» sale como «Bolsillo de ${pagador}».`
+                : "Efectivo o la cuenta de donde salió la plata. Sirve para ver cuánto sale de cada cuenta."}</small>
           </label>
           <label>
             Descripción (opcional)

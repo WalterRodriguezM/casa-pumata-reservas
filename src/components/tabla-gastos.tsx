@@ -7,8 +7,8 @@ import type { Item } from "@/lib/catalogos";
 import { formatoFecha, formatoPesos } from "@/lib/fechas";
 import type { Gasto } from "@/lib/gastos";
 
-type Campo = "fecha" | "tipo" | "socio" | "categoria" | "cuenta" | "monto" | "descripcion";
-const CAMPOS: Campo[] = ["fecha", "tipo", "socio", "categoria", "cuenta", "monto", "descripcion"];
+type Campo = "fecha" | "tipo" | "socio" | "categoria" | "pagado" | "cuenta" | "monto" | "descripcion";
+const CAMPOS: Campo[] = ["fecha", "tipo", "socio", "categoria", "pagado", "cuenta", "monto", "descripcion"];
 
 type Props = { filas: Gasto[]; categoriasCasa: Item[]; cuentas: Item[]; socios: Item[] };
 
@@ -30,13 +30,14 @@ export function TablaGastos({ filas, categoriasCasa, cuentas, socios }: Props) {
   return (
     <>
       <div className="tabla">
-        <table className="edit" style={{ minWidth: 980 }}>
+        <table className="edit" style={{ minWidth: 1080 }}>
           <thead>
             <tr>
               <th>Fecha</th>
               <th>Tipo</th>
               <th>Socio</th>
               <th>Categoría</th>
+              <th>Pagado por</th>
               <th>Se pagó con</th>
               <th className="r">Monto</th>
               <th>Descripción</th>
@@ -112,6 +113,9 @@ function Celda({
     return <td className="tenue">—</td>;
   if (campo === "categoria" && personal)
     return <td className="tenue">Personal</td>;
+  // «¿Quién lo pagó?» solo aplica a gastos de la casa.
+  if (campo === "pagado" && personal)
+    return <td className="tenue">No aplica</td>;
 
   if (!activa) {
     let valor: React.ReactNode;
@@ -119,6 +123,7 @@ function Celda({
     else if (campo === "tipo") valor = <span className={`tipo-chip ${gasto.tipo}`}>{personal ? "Personal" : "Casa"}</span>;
     else if (campo === "socio") valor = gasto.socio ?? <span className="tipo-chip pend">Por confirmar</span>;
     else if (campo === "categoria") valor = gasto.categoria;
+    else if (campo === "pagado") valor = gasto.pagadoPor ? <b>{gasto.pagadoPor}</b> : <span className="tenue">Caja</span>;
     else if (campo === "cuenta") valor = gasto.cuenta;
     else if (campo === "monto") valor = formatoPesos(gasto.monto);
     else valor = gasto.descripcion || <span className="tenue">Sin descripción</span>;
@@ -139,6 +144,7 @@ function Celda({
     : campo === "tipo" ? gasto.tipo
     : campo === "socio" ? String(gasto.socioId ?? "")
     : campo === "categoria" ? String(gasto.categoriaId)
+    : campo === "pagado" ? String(gasto.pagadoPorId ?? "")
     : campo === "cuenta" ? String(gasto.cuentaId)
     : campo === "monto" ? String(gasto.monto)
     : (gasto.descripcion ?? "");
@@ -155,6 +161,8 @@ function Celda({
       cambio = { socioId: crudo ? Number(crudo) : null };
     } else if (campo === "categoria") {
       cambio = { categoriaId: Number(crudo) };
+    } else if (campo === "pagado") {
+      cambio = { pagadoPorId: crudo ? Number(crudo) : null };
     } else if (campo === "cuenta") {
       cambio = { metodoId: Number(crudo) };
     } else if (campo === "monto") {
@@ -216,6 +224,8 @@ function Celda({
           ? conSelect([{ valor: "", texto: "Por confirmar" }, ...socios.map((s) => ({ valor: String(s.id), texto: s.nombre }))])
           : campo === "categoria"
             ? conSelect(categoriasCasa.map((c) => ({ valor: String(c.id), texto: c.nombre })))
+            : campo === "pagado"
+              ? conSelect([{ valor: "", texto: "Caja de la casa" }, ...socios.map((s) => ({ valor: String(s.id), texto: s.nombre }))])
             : campo === "cuenta"
               ? conSelect(cuentas.map((c) => ({ valor: String(c.id), texto: c.nombre })))
               : (

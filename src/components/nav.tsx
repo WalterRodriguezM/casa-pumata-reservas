@@ -8,6 +8,7 @@ const ENLACES = [
   { href: "/calendario", texto: "Calendario" },
   { href: "/reservas", texto: "Reservas" },
   { href: "/gastos", texto: "Gastos" },
+  { href: "/caja", texto: "Caja" },
   { href: "/reportes", texto: "Reportes" },
 ];
 

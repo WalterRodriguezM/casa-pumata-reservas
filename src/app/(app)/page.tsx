@@ -3,6 +3,7 @@ import { ProximasReservas } from "@/components/proximas-reservas";
 import { cargarCatalogos } from "@/lib/catalogos";
 import { MESES, formatoPesos, hoyColombia, sumarDias } from "@/lib/fechas";
 import { sumaGastosMes } from "@/lib/gastos";
+import { sumaIngresosExtraMes } from "@/lib/movimientos";
 import { reservasActivas } from "@/lib/reservas";
 
 export default async function Home() {
@@ -11,7 +12,12 @@ export default async function Home() {
   const [y, m] = mes.split("-").map(Number);
   const diasMes = new Date(y, m, 0).getDate();
 
-  const [reservas, gastos, catalogos] = await Promise.all([reservasActivas(hoy), sumaGastosMes(mes), cargarCatalogos()]);
+  const [reservas, gastos, extras, catalogos] = await Promise.all([
+    reservasActivas(hoy),
+    sumaGastosMes(mes),
+    sumaIngresosExtraMes(mes),
+    cargarCatalogos(),
+  ]);
 
   // Próximas: check-in de hoy en adelante, las 5 más cercanas.
   const proximas = reservas.filter((r) => r.checkin >= hoy).slice(0, 5);
@@ -29,8 +35,8 @@ export default async function Home() {
   const delMes = reservas.filter((r) => r.checkin.startsWith(mes));
   const cobrado = delMes.reduce((a, r) => a + r.montoPagado, 0);
   const porCobrar = delMes.reduce((a, r) => a + (r.montoTotal - r.montoPagado), 0);
-  const balance = cobrado - gastos;
-  const maxBarra = Math.max(cobrado, gastos, 1);
+  const balance = cobrado + extras - gastos;
+  const maxBarra = Math.max(cobrado, extras, gastos, 1);
 
   const fechaLarga = new Date(hoy + "T12:00:00").toLocaleDateString("es-CO", {
     weekday: "long",
@@ -93,6 +99,13 @@ export default async function Home() {
               <div className="t"><i style={{ width: `${(cobrado / maxBarra) * 100}%`, background: "var(--ok)" }} /></div>
               <b>{formatoPesos(cobrado)}</b>
             </div>
+            {extras > 0 && (
+              <div className="bar">
+                <span>Ingresos extra</span>
+                <div className="t"><i style={{ width: `${(extras / maxBarra) * 100}%`, background: "var(--ing)" }} /></div>
+                <b>{formatoPesos(extras)}</b>
+              </div>
+            )}
             <div className="bar">
               <span>Gastos</span>
               <div className="t"><i style={{ width: `${(gastos / maxBarra) * 100}%`, background: "var(--accent)" }} /></div>
