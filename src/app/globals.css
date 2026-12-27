@@ -1781,9 +1781,10 @@ b.neg {
   padding: 8px 10px;
 }
 
-/* Filtros alineados (Gastos y Caja): misma altura, letra y flecha en selección simple y múltiple,
-   repartidos en columnas iguales para que ningún filtro quede solo ocupando una fila. */
-.filtros.alineados {
+/* Filtros alineados (Gastos, Caja, Reservas y Reportes): misma altura, letra y flecha en
+   selección simple, múltiple y búsqueda. `.cols` además los reparte en columnas iguales para
+   que ningún filtro quede solo ocupando una fila. */
+.filtros.cols {
   display: grid;
   grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
   gap: 10px;
@@ -1792,6 +1793,9 @@ b.neg {
 .filtros.f7 {
   --cols: 7;
 }
+.filtros.f5 {
+  --cols: 5;
+}
 .filtros.f4 {
   --cols: 4;
 }
@@ -1799,21 +1803,27 @@ b.neg {
   .filtros.f7 {
     --cols: 4; /* 4 + 3 */
   }
+  .filtros.f5 {
+    --cols: 4; /* la búsqueda en su fila y 4 filtros debajo */
+  }
+  .filtros.cols > .ancho {
+    grid-column: 1 / -1;
+  }
 }
 @media (max-width: 720px) {
-  .filtros.alineados {
+  .filtros.cols {
     --cols: 2;
   }
 }
 @media (max-width: 340px) {
-  .filtros.alineados {
+  .filtros.cols {
     --cols: 1;
   }
 }
 .filtros.alineados > * {
   min-width: 0;
 }
-.filtros.alineados > label,
+.filtros.alineados > label:not(.check),
 .filtros.alineados > .ms {
   display: grid;
   gap: 4px;
@@ -1822,25 +1832,35 @@ b.neg {
   color: var(--muted);
 }
 .filtros.alineados select,
-.filtros.alineados .ms-b {
+.filtros.alineados .ms-b,
+.filtros.alineados input[type="search"],
+.filtros.alineados input[type="text"] {
   appearance: none;
   -webkit-appearance: none;
   box-sizing: border-box;
   height: 40px;
   width: 100%;
   margin: 0;
-  padding: 0 32px 0 10px;
+  padding: 0 10px;
   font: 400 15px/1.2 var(--font-body), system-ui, sans-serif;
   color: var(--ink);
+  background-color: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.filtros.alineados select,
+.filtros.alineados .ms-b {
+  padding-right: 32px;
   background: var(--bg)
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%237f9294' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
     no-repeat right 11px center / 12px 8px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
   text-overflow: ellipsis;
   white-space: nowrap;
   overflow: hidden;
   cursor: pointer;
+}
+.filtros.alineados input[type="search"]::-webkit-search-decoration {
+  -webkit-appearance: none;
 }
 .filtros.alineados .ms-b small {
   display: none; /* la flecha es la misma imagen que la de los select */
@@ -1849,22 +1869,60 @@ b.neg {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 6.5l5-5 5 5' fill='none' stroke='%237f9294' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 .filtros.alineados select:focus-visible,
-.filtros.alineados .ms-b:focus-visible {
+.filtros.alineados .ms-b:focus-visible,
+.filtros.alineados input:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
-.filtros.alineados .reiniciar {
+/* Casilla y botones a la misma altura que los controles. */
+.filtros.alineados > .check {
+  min-height: 40px;
+  padding: 0;
+}
+.filtros.alineados .menu > summary {
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+}
+.filtros.cols .reiniciar {
   grid-column: 1 / -1;
   justify-self: start;
 }
 @media (max-width: 720px) {
   /* En dos columnas la lista de casillas no se sale de la pantalla: en la columna derecha abre hacia la izquierda. */
-  .filtros.alineados .ms-pop {
+  .filtros.cols .ms-pop {
     min-width: min(220px, calc(100vw - 32px));
     max-width: calc(100vw - 32px);
   }
-  .filtros.alineados .ms:nth-child(2n) .ms-pop {
+  .filtros.cols .ms.abre-izq .ms-pop {
     left: auto;
     right: 0;
+  }
+}
+/* Reportes: año y mes con ancho fijo para que «Comparar» y «Exportar» queden en la misma fila. */
+.filtros.fila > label:not(.check) {
+  flex: 0 0 110px;
+}
+.filtros.fila > .ms {
+  flex: 0 0 200px;
+}
+@media (max-width: 720px) {
+  .filtros.fila > label:not(.check) {
+    flex: 1 1 100px;
+  }
+  .filtros.fila > .ms {
+    flex: 2 1 170px;
+  }
+}
+@media (max-width: 720px) {
+  /* «Exportar» en su propia fila: el menú abre hacia la derecha y cabe en la pantalla. */
+  .filtros.fila > .menu {
+    flex: 1 1 100%;
+  }
+  .filtros.fila .menu-l {
+    right: auto;
+    left: 0;
+    min-width: 0;
+    width: min(290px, calc(100vw - 32px));
   }
 }

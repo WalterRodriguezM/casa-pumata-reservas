@@ -13,11 +13,12 @@ type Props = {
   cambiar: (v: string[]) => void;
   maxNombres?: number; // hasta cuántas opciones se nombran en el resumen
   deshabilitado?: boolean;
+  clase?: string; // clases extra del contenedor, p. ej. «abre-izq» (columna derecha en celular)
 };
 
 // Filtro con casillas: cada casilla aplica el filtro de inmediato, como los demás filtros.
 export function SeleccionMultiple({
-  etiqueta, todos, plural, opciones, valor, cambiar, maxNombres = 3, deshabilitado,
+  etiqueta, todos, plural, opciones, valor, cambiar, maxNombres = 3, deshabilitado, clase,
 }: Props) {
   const [abierto, setAbierto] = useState(false);
   const caja = useRef<HTMLDivElement>(null);
@@ -53,7 +54,7 @@ export function SeleccionMultiple({
   };
 
   return (
-    <div className="ms" ref={caja}>
+    <div className={clase ? `ms ${clase}` : "ms"} ref={caja}>
       <span className="ms-l">{etiqueta}</span>
       <button
         type="button"

@@ -35,7 +35,7 @@ export function FiltrosReportes({ anios, anio, meses, comparar, etqComparar, sol
     `/reportes/exportar?tipo=${tipo}&anio=${anio}${meses.length ? `&mes=${meses.join(",")}` : ""}`;
 
   return (
-    <div className="filtros">
+    <div className="filtros alineados fila">
       <label>
         Año
         <select value={anio} onChange={(e) => ir({ anio: e.target.value })}>

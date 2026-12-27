@@ -43,14 +43,14 @@ export function FiltrosReservas({ origenes, estados, anios }: { origenes: Item[]
   const hayFiltros = !!(q || params.get("origen") || params.get("estado") || aniosSel.length || meses.length);
 
   return (
-    <div className="filtros">
-      <label>
+    <div className="filtros alineados cols f5">
+      <label className="ancho">
         Huésped
         <input type="search" placeholder="Buscar por nombre…" autoComplete="off" value={q} onChange={(e) => setQ(e.target.value)} />
       </label>
       <SeleccionMultiple
         etiqueta="Año"
-        todos="Todos los años"
+        todos="Todos"
         plural="años"
         opciones={anios.map((a) => ({ valor: String(a), nombre: String(a) }))}
         valor={aniosSel}
@@ -58,7 +58,8 @@ export function FiltrosReservas({ origenes, estados, anios }: { origenes: Item[]
       />
       <SeleccionMultiple
         etiqueta="Mes de check-in"
-        todos="Todos los meses"
+        clase="abre-izq"
+        todos="Todos"
         plural="meses"
         opciones={MESES.map((m, i) => ({ valor: String(i + 1), nombre: m.charAt(0).toUpperCase() + m.slice(1), corto: m.charAt(0).toUpperCase() + m.slice(1, 3) }))}
         valor={meses}
@@ -89,7 +90,7 @@ export function FiltrosReservas({ origenes, estados, anios }: { origenes: Item[]
       </label>
       {hayFiltros && (
         <button
-          className="btn ghost"
+          className="btn ghost reiniciar"
           onClick={() => {
             setQ("");
             router.replace(ruta);

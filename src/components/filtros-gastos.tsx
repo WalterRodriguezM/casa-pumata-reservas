@@ -44,7 +44,7 @@ export function FiltrosGastos({ categorias, cuentas, socios, anios, anioActual, 
   const hayFiltros = ["anio", "mes", "tipo", "socio", "pagado", "categoria", "cuenta"].some((k) => params.get(k));
 
   return (
-    <div className="filtros alineados f7">
+    <div className="filtros alineados cols f7">
       <SeleccionMultiple
         etiqueta="Año"
         todos="Todos"
@@ -55,6 +55,7 @@ export function FiltrosGastos({ categorias, cuentas, socios, anios, anioActual, 
       />
       <SeleccionMultiple
         etiqueta="Mes"
+        clase="abre-izq"
         todos="Todos"
         plural="meses"
         opciones={MESES.map((m, i) => ({ valor: String(i + 1), nombre: m.charAt(0).toUpperCase() + m.slice(1), corto: m.charAt(0).toUpperCase() + m.slice(1, 3) }))}
@@ -96,6 +97,7 @@ export function FiltrosGastos({ categorias, cuentas, socios, anios, anioActual, 
       </label>
       <SeleccionMultiple
         etiqueta="Categoría"
+        clase="abre-izq"
         todos="Todas"
         plural="categorías"
         opciones={categorias.map((c) => ({ valor: String(c.id), nombre: c.nombre }))}
